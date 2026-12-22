@@ -9,7 +9,9 @@ __pycache__/
 # 随包第三方运行时：只在 Release 免安装 ZIP 里分发，不进源码仓库
 runtime/
 
-# 本机业务数据与自动快照（出厂空库会提交，实际使用的快照不提交）
+# 本机业务数据与自动快照（仓库不含任何数据库文件，首次启动自动建库）
+tradedocs.sqlite3
+tradedocs.sqlite3-journal
 backups/*.sqlite3
 backups/*.sqlite3-journal
 product-images/*
