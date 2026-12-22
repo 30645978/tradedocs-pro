@@ -9,7 +9,13 @@
 
   TD.assetUrl = function (file) {
     if (!file) return '';
-    if (/^https?:/i.test(file)) return file;
+    if (/^(https?:|data:)/i.test(file)) return file;
+    // Brand logos are embedded (logo-asset.js). A standalone .html saved
+    // elsewhere or printed to PDF has no access to a relative PNG path or to
+    // 127.0.0.1 once the local service stops; embedding the bytes keeps the
+    // header logo in EVERY exported document, with or without the service.
+    const embedded = TD.logoUrl && TD.logoUrl(file);
+    if (embedded) return embedded;
     const base = TD.isLocalServer() ? location.origin + '/' : '';
     return base + String(file).replace(/^\/+/, '');
   };

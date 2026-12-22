@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-rem TradeDocs Pro v3.0.0 launcher (bundled-runtime edition). ASCII-only: avoids OEM codepage issues.
+rem TradeDocs Pro v3.0.1 launcher (bundled-runtime edition). ASCII-only: avoids OEM codepage issues.
 rem Lookup order: bundled runtime -> system Python launcher -> system Python -> clear error.
 set "PYCMD="
 

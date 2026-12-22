@@ -6,7 +6,7 @@
   'use strict';
   const TD = window.TD = window.TD || {};
 
-  TD.VERSION = '3.0.0';
+  TD.VERSION = '3.0.1';
   TD.COLLECTIONS = ['orders', 'customers', 'products', 'accounts', 'entities', 'settings'];
   TD.BUSINESS = ['orders', 'customers', 'products', 'settings'];
   TD.CURRENCIES = ['USD', 'EUR', 'CNY', 'AED', 'GBP', 'CAD', 'AUD', 'JPY', 'CHF', 'RUB', 'SAR', 'INR', 'THB'];

@@ -18,16 +18,33 @@
     return r && r.url ? String(r.url) : '';
   };
 
-  function putRecord(url) {
+  function putRecord(url, file, dataUrl) {
     const rest = settings().filter(function (r) { return !(r && (r.id === LOGO_ID || r.kind === LOGO_ID)); });
-    if (url) rest.push({ id: LOGO_ID, kind: LOGO_ID, url: url, updatedAt: new Date().toISOString() });
+    if (url) rest.push({ id: LOGO_ID, kind: LOGO_ID, url: url,
+                         file: file || '', dataUrl: dataUrl || '',
+                         updatedAt: new Date().toISOString() });
     TD.set('settings', rest);
+  }
+
+  /** The bytes of an uploaded logo are persisted in the settings record so
+   *  exported documents stay standalone after a reload (SQLite is authoritative
+   *  and overwrites localStorage at boot). Re-register them on every apply. */
+  function restoreInlineLogo() {
+    const r = logoRecord();
+    if (r && r.file && r.dataUrl && TD.LOGO_DATA) TD.LOGO_DATA[r.file] = r.dataUrl;
+  }
+
+  /** Prefer embedded bytes over a path, so previews and the sidebar work even
+   *  when the page is opened as a file:// document or the service stopped. */
+  function inlineUrl(file) {
+    return (TD.logoUrl && TD.logoUrl(file)) || file || '';
   }
 
   /** Replace the sidebar logo. Document headers read TD.brandLogo() directly. */
   TD.applyBrandLogo = function () {
+    restoreInlineLogo();
     const img = document.getElementById('brandLogoImg');
-    if (img) img.src = TD.brandLogo() || DEFAULT_LOGO;
+    if (img) img.src = inlineUrl(TD.brandLogo() || DEFAULT_LOGO);
   };
 
   function toDataUrl(file) {
@@ -46,7 +63,7 @@
     host.innerHTML =
       '<h3 class="section-title">品牌 Logo</h3>' +
       '<div class="brandkit">' +
-      '<div class="brandkit-preview"><img id="brandKitPreview" src="' + E(url || DEFAULT_LOGO) + '" alt="当前 Logo"></div>' +
+      '<div class="brandkit-preview"><img id="brandKitPreview" src="' + E(inlineUrl(url || DEFAULT_LOGO)) + '" alt="当前 Logo"></div>' +
       '<div class="brandkit-body">' +
       '<p class="sub">上传贵公司 Logo 后，软件侧栏与全部客户单证页眉会同步显示。图片保存在本文件夹 <code>product-images/</code> 内，随文件夹一起复制；不会上传网络。</p>' +
       '<div class="actions" style="flex-wrap:wrap;gap:8px;margin:10px 0">' +
@@ -70,9 +87,10 @@
         });
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || '上传失败');
-        putRecord(result.url);
+        if (TD.LOGO_DATA && result.file) TD.LOGO_DATA[result.file] = data;
+        putRecord(result.url, result.file, data);
         TD.applyBrandLogo();
-        if (preview) preview.src = result.url;
+        if (preview) preview.src = inlineUrl(result.url);
         TD.alert('Logo 已更新。侧栏与之后生成的全部单证页眉都会使用新 Logo。');
       } catch (err) {
         TD.alert('Logo 上传失败：' + err.message);
@@ -84,7 +102,7 @@
       if (!TD.confirm('恢复为出厂的中性 Logo？自定义图片文件仍保留在 product-images 中，不会被删除。')) return;
       putRecord('');
       TD.applyBrandLogo();
-      if (preview) preview.src = DEFAULT_LOGO;
+      if (preview) preview.src = inlineUrl(DEFAULT_LOGO);
       TD.alert('已恢复默认 Logo。');
     });
   };

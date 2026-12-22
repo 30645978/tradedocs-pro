@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from urllib.parse import urlparse
 from datetime import datetime, timedelta
 
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "tradedocs.sqlite3"
 CONFIG = ROOT / "seller-config.json"
@@ -30,7 +30,7 @@ STATIC_FILES = {
     "/index.html", "/app.css", "/app-logo.png", "/app-logo-wide.png", "/brand.js",
     "/core.js", "/i18n.js", "/seller-info.js", "/account-select.js", "/packing-calculations.js",
     "/documents.js", "/document-checks.js", "/order-form.js", "/record-editor.js",
-    "/workspace.js", "/studio.js",
+    "/workspace.js", "/studio.js", "/logo-asset.js",
 }
 
 
